@@ -10,7 +10,8 @@ export async function createDeckAction(
   _prev: NewDeckState,
   formData: FormData,
 ): Promise<NewDeckState> {
-  const raw = String(formData.get("name") ?? "");
+  const field = formData.get("name");
+  const raw = typeof field === "string" ? field : "";
   const result = validateDeckName(raw);
   if (!result.ok) return { error: result.error, name: raw };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateDeckName } from "./validation";
+import { validateDeckName } from "@/lib/validation";
 
 describe("validateDeckName", () => {
   it("accepts a name and trims surrounding spaces", () => {
