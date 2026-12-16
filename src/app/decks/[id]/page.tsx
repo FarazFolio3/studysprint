@@ -5,6 +5,7 @@ import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { AddCardForm } from "./add-card-form";
 import { CardItem } from "./card-item";
+import { StudyButton } from "./study-button";
 
 async function CardList({ deckId }: { deckId: string }) {
   const cards = await listCards(deckId);
@@ -30,6 +31,7 @@ async function DeckContent({ params }: { params: PageProps<"/decks/[id]">["param
   return (
     <>
       <h1 className="text-3xl font-semibold break-words">{deck.name}</h1>
+      <StudyButton deckId={deck.id} />
       <AddCardForm deckId={deck.id} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Cards</h2>

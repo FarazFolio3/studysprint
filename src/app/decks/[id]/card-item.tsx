@@ -5,7 +5,7 @@ import type { CardSummary } from "@/lib/cards";
 import {
   deleteCardAction,
   editCardAction,
-  type DeleteCardState,
+  type ActionState,
   type EditCardState,
 } from "./actions";
 import { CardField } from "./card-field";
@@ -85,7 +85,7 @@ function DeleteCardConfirm({
   cardId: string;
   onCancel: () => void;
 }) {
-  const initialState: DeleteCardState = { error: null };
+  const initialState: ActionState = { error: null };
   const [state, action, pending] = useActionState(
     deleteCardAction.bind(null, deckId, cardId),
     initialState,

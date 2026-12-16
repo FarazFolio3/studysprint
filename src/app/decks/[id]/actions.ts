@@ -1,9 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createCard, deleteCard, updateCardText } from "@/lib/cards";
+import {
+  createCard,
+  deleteCard,
+  getCardSchedule,
+  updateCardSchedule,
+  updateCardText,
+} from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
+import { reschedule, type AnswerResult } from "@/lib/scheduler";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
 
 // Shared by the add and edit card forms.
@@ -91,13 +98,11 @@ export async function editCardAction(
   return { errors: {}, formError: null, values: result.value, resetKey, saved: true };
 }
 
-export type DeleteCardState = { error: string | null };
+// The result of an action that either works or reports one error message.
+export type ActionState = { error: string | null };
 
 // Used with useActionState; the previous state and form data are not needed.
-export async function deleteCardAction(
-  deckId: string,
-  cardId: string,
-): Promise<DeleteCardState> {
+export async function deleteCardAction(deckId: string, cardId: string): Promise<ActionState> {
   try {
     await deleteCard(deckId, cardId);
   } catch {
@@ -106,4 +111,34 @@ export async function deleteCardAction(
 
   refresh();
   return { error: null };
+}
+
+// `skipped` is true when the card can't be answered any more: it was deleted,
+// isn't due, or was already answered elsewhere. The session moves past it.
+export type RecordAnswerState = ActionState & { skipped: boolean };
+
+// Saves one study answer. Called from the study session, not a form. The box
+// and due time are read from the database rather than trusted from the client,
+// and the save only lands if the card is still due and unchanged. It does not
+// refresh the page, which would rebuild the session the student is in.
+export async function recordAnswerAction(
+  deckId: string,
+  cardId: string,
+  result: AnswerResult,
+): Promise<RecordAnswerState> {
+  if (result !== "got" && result !== "missed") {
+    return { error: "Unknown answer.", skipped: false };
+  }
+
+  try {
+    const now = new Date();
+    const current = await getCardSchedule(deckId, cardId);
+    if (!current || current.dueAt > now) return { error: null, skipped: true };
+    const next = reschedule(current, result, now);
+    const saved = await updateCardSchedule(deckId, cardId, current.box, next, now);
+    if (!saved) return { error: null, skipped: true };
+  } catch {
+    return { error: "Could not save your answer. Please try again.", skipped: false };
+  }
+  return { error: null, skipped: false };
 }
