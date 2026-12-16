@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { AddCardForm } from "./add-card-form";
+import { CardItem } from "./card-item";
 
 async function CardList({ deckId }: { deckId: string }) {
   const cards = await listCards(deckId);
@@ -15,16 +16,7 @@ async function CardList({ deckId }: { deckId: string }) {
   return (
     <ul className="flex flex-col gap-2">
       {cards.map((card) => (
-        <li
-          key={card.id}
-          className="flex items-start justify-between gap-4 rounded border border-zinc-200 px-4 py-3"
-        >
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="font-medium break-words">{card.front}</span>
-            <span className="text-sm text-zinc-600 break-words">{card.back}</span>
-          </div>
-          <span className="shrink-0 text-sm text-zinc-500">Box {card.box}</span>
-        </li>
+        <CardItem key={card.id} deckId={deckId} card={card} />
       ))}
     </ul>
   );

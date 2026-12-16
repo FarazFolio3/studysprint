@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createCard } from "@/lib/cards";
+import { createCard, deleteCard, updateCardText } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
@@ -47,4 +47,62 @@ export async function addCardAction(
 
   refresh();
   return { errors: {}, formError: null, values: EMPTY_CARD, resetKey };
+}
+
+export type EditCardState = {
+  errors: CardErrors;
+  formError: string | null;
+  values: CardInput;
+  saved: boolean;
+  // Bumped on every submission so the form remounts with `values`.
+  resetKey: number;
+};
+
+export async function editCardAction(
+  deckId: string,
+  cardId: string,
+  prev: EditCardState,
+  formData: FormData,
+): Promise<EditCardState> {
+  const values: CardInput = {
+    front: readField(formData, "front"),
+    back: readField(formData, "back"),
+  };
+  const failed = { saved: false, values, resetKey: prev.resetKey + 1 };
+  const result = validateCard(values);
+  if (!result.ok) return { ...failed, errors: result.error, formError: null };
+
+  try {
+    if (!(await updateCardText(deckId, cardId, result.value))) {
+      return { ...failed, errors: {}, formError: "This card no longer exists." };
+    }
+  } catch {
+    return { ...failed, errors: {}, formError: "Could not save the card. Please try again." };
+  }
+
+  refresh();
+  return {
+    errors: {},
+    formError: null,
+    values: result.value,
+    saved: true,
+    resetKey: prev.resetKey + 1,
+  };
+}
+
+export type DeleteCardState = { error: string | null };
+
+// Used with useActionState; the previous state and form data are not needed.
+export async function deleteCardAction(
+  deckId: string,
+  cardId: string,
+): Promise<DeleteCardState> {
+  try {
+    await deleteCard(deckId, cardId);
+  } catch {
+    return { error: "Could not delete the card. Please try again." };
+  }
+
+  refresh();
+  return { error: null };
 }

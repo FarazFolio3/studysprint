@@ -1,4 +1,5 @@
 import "server-only";
+import { INVALID_TEXT_REPRESENTATION } from "./decks";
 import { getSupabase } from "./supabase";
 import type { CardInput } from "./validation";
 
@@ -27,4 +28,33 @@ export async function createCard(deckId: string, card: CardInput): Promise<void>
     .from("cards")
     .insert({ deck_id: deckId, ...card });
   if (error) throw new Error(`Could not create card: ${error.message}`);
+}
+
+// Writes only the text, so the card keeps its box and due time. Returns false
+// when the deck has no card with this id, including ids that are not uuids.
+export async function updateCardText(
+  deckId: string,
+  cardId: string,
+  card: CardInput,
+): Promise<boolean> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .update(card)
+    .eq("id", cardId)
+    .eq("deck_id", deckId)
+    .select("id");
+  if (error?.code === INVALID_TEXT_REPRESENTATION) return false;
+  if (error) throw new Error(`Could not update card: ${error.message}`);
+  return data.length > 0;
+}
+
+// Deleting a card that is already gone is not an error.
+export async function deleteCard(deckId: string, cardId: string): Promise<void> {
+  const { error } = await getSupabase()
+    .from("cards")
+    .delete()
+    .eq("id", cardId)
+    .eq("deck_id", deckId);
+  if (error?.code === INVALID_TEXT_REPRESENTATION) return;
+  if (error) throw new Error(`Could not delete card: ${error.message}`);
 }

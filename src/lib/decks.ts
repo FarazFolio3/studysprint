@@ -5,8 +5,8 @@ export type Deck = { id: string; name: string };
 export type DeckSummary = Deck & { cardCount: number };
 
 // Postgres error raised when a string isn't valid for the column type,
-// e.g. looking up a deck by an id that isn't a uuid.
-const INVALID_TEXT_REPRESENTATION = "22P02";
+// e.g. looking up a deck or card by an id that isn't a uuid.
+export const INVALID_TEXT_REPRESENTATION = "22P02";
 
 export async function listDecks(): Promise<DeckSummary[]> {
   const { data, error } = await getSupabase()
