@@ -44,8 +44,15 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   async function respond(result: AnswerResult) {
     setPending(true);
     setError(null);
-    const { error, skipped } = await recordAnswerAction(deckId, card.id, result);
+    let outcome;
+    try {
+      outcome = await recordAnswerAction(deckId, card.id, result);
+    } catch {
+      // The request itself failed (offline, server down): stay on the card.
+      outcome = { error: "Could not reach the server. Please try again.", skipped: false };
+    }
     setPending(false);
+    const { error, skipped } = outcome;
     if (error) {
       setError(error);
       return;
