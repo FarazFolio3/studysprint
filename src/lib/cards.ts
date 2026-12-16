@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getSupabase, INVALID_TEXT_REPRESENTATION } from "./supabase";
 import type { Box, Schedule, ScheduledCard } from "./scheduler";
 import type { CardInput } from "./validation";
@@ -10,32 +11,23 @@ export type CardSummary = {
   box: Box;
 };
 
-export async function listCards(deckId: string): Promise<CardSummary[]> {
-  const { data, error } = await getSupabase()
-    .from("cards")
-    .select("id, front, back, box")
-    .eq("deck_id", deckId)
-    .order("created_at", { ascending: true });
-  if (error) throw new Error(`Could not load cards: ${error.message}`);
-  return data;
-}
-
 export type StudyCard = CardSummary & ScheduledCard;
 
-// Every card in the deck with its schedule, for building a session and the
-// Study button. Order does not matter: the scheduler sorts.
-export async function listStudyCards(deckId: string): Promise<StudyCard[]> {
+// Every card in the deck with its schedule, oldest first. Wrapped in React's
+// per-request cache so the card list and the Study button share one query.
+export const listCards = cache(async (deckId: string): Promise<StudyCard[]> => {
   const { data, error } = await getSupabase()
     .from("cards")
     .select("id, front, back, box, due_at, created_at")
-    .eq("deck_id", deckId);
+    .eq("deck_id", deckId)
+    .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load cards: ${error.message}`);
   return data.map(({ due_at, created_at, ...card }) => ({
     ...card,
     dueAt: new Date(due_at),
     createdAt: new Date(created_at),
   }));
-}
+});
 
 // Box, due_at and created_at come from the schema defaults: box 1, and both
 // times are now() of the same transaction, so a new card is due the moment it
