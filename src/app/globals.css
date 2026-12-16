@@ -15,18 +15,20 @@
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
-  color-scheme: light;
-}
+@layer base {
+  :root {
+    color-scheme: light;
+  }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
 
-:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
