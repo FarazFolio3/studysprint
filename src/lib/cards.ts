@@ -25,6 +25,6 @@ export async function listCards(deckId: string): Promise<CardSummary[]> {
 export async function createCard(deckId: string, card: CardInput): Promise<void> {
   const { error } = await getSupabase()
     .from("cards")
-    .insert({ deck_id: deckId, front: card.front, back: card.back });
+    .insert({ deck_id: deckId, ...card });
   if (error) throw new Error(`Could not create card: ${error.message}`);
 }
