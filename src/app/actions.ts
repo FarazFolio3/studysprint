@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createDeck } from "@/lib/decks";
+import { readField } from "@/lib/form";
 import { validateDeckName } from "@/lib/validation";
 
 export type NewDeckState = { error: string | null; name: string };
@@ -10,8 +11,7 @@ export async function createDeckAction(
   _prev: NewDeckState,
   formData: FormData,
 ): Promise<NewDeckState> {
-  const field = formData.get("name");
-  const raw = typeof field === "string" ? field : "";
+  const raw = readField(formData, "name");
   const result = validateDeckName(raw);
   if (!result.ok) return { error: result.error, name: raw };
 
