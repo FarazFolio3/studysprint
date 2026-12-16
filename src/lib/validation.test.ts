@@ -19,6 +19,11 @@ describe("validateDeckName", () => {
     expect(validateDeckName(name)).toEqual({ ok: true, value: name });
   });
 
+  it("counts each emoji as one character, like the database does", () => {
+    const name = "🧪".repeat(80);
+    expect(validateDeckName(name)).toEqual({ ok: true, value: name });
+  });
+
   it("rejects an 81-character name", () => {
     expect(validateDeckName("a".repeat(81))).toEqual({
       ok: false,
@@ -38,35 +43,35 @@ describe("validateCard", () => {
   it("rejects an empty front", () => {
     expect(validateCard({ front: "", back: "unit of life" })).toEqual({
       ok: false,
-      errors: { front: "Front is required" },
+      error: { front: "Front is required" },
     });
   });
 
   it("rejects an empty back", () => {
     expect(validateCard({ front: "cell", back: "" })).toEqual({
       ok: false,
-      errors: { back: "Back is required" },
+      error: { back: "Back is required" },
     });
   });
 
   it("treats a front of only spaces as empty", () => {
     expect(validateCard({ front: "   ", back: "unit of life" })).toEqual({
       ok: false,
-      errors: { front: "Front is required" },
+      error: { front: "Front is required" },
     });
   });
 
   it("treats a back of only spaces as empty", () => {
     expect(validateCard({ front: "cell", back: "   " })).toEqual({
       ok: false,
-      errors: { back: "Back is required" },
+      error: { back: "Back is required" },
     });
   });
 
   it("rejects a 201-character back", () => {
     expect(validateCard({ front: "cell", back: "b".repeat(201) })).toEqual({
       ok: false,
-      errors: { back: "Back must be 200 characters or fewer" },
+      error: { back: "Back must be 200 characters or fewer" },
     });
   });
 
@@ -78,17 +83,25 @@ describe("validateCard", () => {
     });
   });
 
+  it("counts each emoji in a card as one character, like the database does", () => {
+    const back = "🧪".repeat(200);
+    expect(validateCard({ front: "cell", back })).toEqual({
+      ok: true,
+      value: { front: "cell", back },
+    });
+  });
+
   it("rejects a 201-character front", () => {
     expect(validateCard({ front: "f".repeat(201), back: "unit of life" })).toEqual({
       ok: false,
-      errors: { front: "Front must be 200 characters or fewer" },
+      error: { front: "Front must be 200 characters or fewer" },
     });
   });
 
   it("reports both errors when front and back are empty", () => {
     expect(validateCard({ front: "", back: "" })).toEqual({
       ok: false,
-      errors: { front: "Front is required", back: "Back is required" },
+      error: { front: "Front is required", back: "Back is required" },
     });
   });
 });

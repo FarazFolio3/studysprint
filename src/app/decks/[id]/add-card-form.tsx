@@ -3,7 +3,12 @@
 import { useActionState } from "react";
 import { addCardAction, type NewCardState } from "./actions";
 
-const initialState: NewCardState = { errors: {}, formError: null, front: "", back: "" };
+const initialState: NewCardState = {
+  errors: {},
+  formError: null,
+  values: { front: "", back: "" },
+  resetKey: 0,
+};
 
 type FieldProps = {
   name: "front" | "back";
@@ -45,24 +50,20 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form
-      action={action}
-      key={`${state.front}\u0000${state.back}`}
-      className="flex flex-col gap-3"
-    >
+    <form action={action} key={state.resetKey} className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Add card</h2>
       <Field
         name="front"
         label="Front"
         placeholder="e.g. Basic unit of life"
-        value={state.front}
+        value={state.values.front}
         error={state.errors.front}
       />
       <Field
         name="back"
         label="Back"
         placeholder="e.g. Cell"
-        value={state.back}
+        value={state.values.back}
         error={state.errors.back}
       />
       {state.formError && (
