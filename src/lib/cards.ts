@@ -1,6 +1,5 @@
 import "server-only";
-import { INVALID_TEXT_REPRESENTATION } from "./decks";
-import { getSupabase } from "./supabase";
+import { getSupabase, INVALID_TEXT_REPRESENTATION } from "./supabase";
 import type { CardInput } from "./validation";
 
 export type CardSummary = {
