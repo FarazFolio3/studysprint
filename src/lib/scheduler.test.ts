@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSession, nextDue, reschedule, type Box } from "@/lib/scheduler";
+import { buildSession, hasDue, nextDue, reschedule, type Box } from "@/lib/scheduler";
 
 const now = new Date("2026-01-10T12:00:00.000Z");
 
@@ -49,6 +49,20 @@ describe("reschedule", () => {
 
   it("moves a box-4 card answered Missed it to box 1, due immediately", () => {
     expect(reschedule({ box: 4 }, "missed", now)).toEqual({
+      box: 1,
+      dueAt: new Date("2026-01-10T12:00:00.000Z"),
+    });
+  });
+
+  it("sends a box-5 card answered Missed it all the way back to box 1", () => {
+    expect(reschedule({ box: 5 }, "missed", now)).toEqual({
+      box: 1,
+      dueAt: new Date("2026-01-10T12:00:00.000Z"),
+    });
+  });
+
+  it("keeps a box-1 card answered Missed it in box 1, due immediately", () => {
+    expect(reschedule({ box: 1 }, "missed", now)).toEqual({
       box: 1,
       dueAt: new Date("2026-01-10T12:00:00.000Z"),
     });
@@ -108,5 +122,25 @@ describe("nextDue", () => {
 
   it("returns null when there are no cards", () => {
     expect(nextDue([], now)).toBeNull();
+  });
+
+  it("returns null when every card is already due", () => {
+    const cards = [card("due", 1, "2026-01-09T12:00:00.000Z")];
+    expect(nextDue(cards, now)).toBeNull();
+  });
+});
+
+describe("hasDue", () => {
+  it("is true when at least one card is due", () => {
+    const cards = [
+      card("later", 3, "2026-01-13T12:00:00.000Z"),
+      card("due", 2, "2026-01-10T12:00:00.000Z"),
+    ];
+    expect(hasDue(cards, now)).toBe(true);
+  });
+
+  it("is false when every card is due later", () => {
+    const cards = [card("tomorrow", 2, "2026-01-11T12:00:00.000Z")];
+    expect(hasDue(cards, now)).toBe(false);
   });
 });

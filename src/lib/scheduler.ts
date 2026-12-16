@@ -35,6 +35,11 @@ export function buildSession<T extends ScheduledCard>(cards: readonly T[], now: 
     );
 }
 
+// Whether any card is due at `now`, without building a whole session.
+export function hasDue(cards: readonly { dueAt: Date }[], now: Date): boolean {
+  return cards.some((card) => card.dueAt <= now);
+}
+
 // The earliest due time after `now`, or null when no card is due later.
 export function nextDue(cards: readonly { dueAt: Date }[], now: Date): Date | null {
   let earliest: Date | null = null;
