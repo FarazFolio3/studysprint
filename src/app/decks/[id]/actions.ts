@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createCard } from "@/lib/cards";
+import { readField } from "@/lib/form";
 import { validateCard, type CardErrors } from "@/lib/validation";
 
 export type NewCardState = {
@@ -10,11 +11,6 @@ export type NewCardState = {
   front: string;
   back: string;
 };
-
-function readField(formData: FormData, name: string): string {
-  const field = formData.get(name);
-  return typeof field === "string" ? field : "";
-}
 
 export async function addCardAction(
   deckId: string,

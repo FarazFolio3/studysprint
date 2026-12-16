@@ -1,9 +1,14 @@
+export const MAX_DECK_NAME_LENGTH = 80;
+export const MAX_CARD_SIDE_LENGTH = 200;
+
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export function validateDeckName(name: string): Result<string> {
   const value = name.trim();
   if (value === "") return { ok: false, error: "Name is required" };
-  if (value.length > 80) return { ok: false, error: "Name must be 80 characters or fewer" };
+  if (value.length > MAX_DECK_NAME_LENGTH) {
+    return { ok: false, error: `Name must be ${MAX_DECK_NAME_LENGTH} characters or fewer` };
+  }
   return { ok: true, value };
 }
 
@@ -13,7 +18,9 @@ export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: C
 
 function checkCardSide(label: string, text: string): string | undefined {
   if (text === "") return `${label} is required`;
-  if (text.length > 200) return `${label} must be 200 characters or fewer`;
+  if (text.length > MAX_CARD_SIDE_LENGTH) {
+    return `${label} must be ${MAX_CARD_SIDE_LENGTH} characters or fewer`;
+  }
   return undefined;
 }
 
