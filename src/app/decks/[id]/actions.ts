@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createCard } from "@/lib/cards";
+import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
 
@@ -30,6 +31,10 @@ export async function addCardAction(
   if (!result.ok) return { errors: result.error, formError: null, values, resetKey };
 
   try {
+    // deckId comes from the client, so confirm the deck exists before writing.
+    if (!(await getDeck(deckId))) {
+      return { errors: {}, formError: "This deck no longer exists.", values, resetKey };
+    }
     await createCard(deckId, result.value);
   } catch {
     return {
