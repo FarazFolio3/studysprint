@@ -1,6 +1,10 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
+// Postgres error raised when a string isn't valid for the column type,
+// e.g. looking up a deck or card by an id that isn't a uuid.
+export const INVALID_TEXT_REPRESENTATION = "22P02";
+
 // Server-only client. Uses the secret key, which bypasses row level security,
 // so it must never be imported into a client component.
 export function getSupabase() {

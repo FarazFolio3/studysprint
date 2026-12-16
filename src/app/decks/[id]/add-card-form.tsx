@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { addCardAction, type NewCardState } from "./actions";
+import { CardField } from "./card-field";
 
 const initialState: NewCardState = {
   errors: {},
@@ -9,39 +10,6 @@ const initialState: NewCardState = {
   values: { front: "", back: "" },
   resetKey: 0,
 };
-
-type FieldProps = {
-  name: "front" | "back";
-  label: string;
-  placeholder: string;
-  value: string;
-  error?: string;
-};
-
-function Field({ name, label, placeholder, value, error }: FieldProps) {
-  const id = `card-${name}`;
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={name}
-        defaultValue={value}
-        placeholder={placeholder}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="rounded border border-zinc-300 px-3 py-2"
-      />
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function AddCardForm({ deckId }: { deckId: string }) {
   const [state, action, pending] = useActionState(
@@ -52,14 +20,16 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   return (
     <form action={action} key={state.resetKey} className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Add card</h2>
-      <Field
+      <CardField
+        idPrefix="card"
         name="front"
         label="Front"
         placeholder="e.g. Basic unit of life"
         value={state.values.front}
         error={state.errors.front}
       />
-      <Field
+      <CardField
+        idPrefix="card"
         name="back"
         label="Back"
         placeholder="e.g. Cell"
