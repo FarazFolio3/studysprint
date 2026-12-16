@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${atkinson.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans text-base">
         <header className="mx-auto w-full max-w-xl px-5 pt-6">
-          <Link href="/" className="text-lg font-bold tracking-tight text-accent">
+          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-accent">
             StudySprint
           </Link>
         </header>

@@ -59,7 +59,7 @@ export function FlipCard({ front, back, revealed, onReveal, focusOnMount }: Flip
           role="group"
           aria-label="Answer"
           inert={!revealed}
-          className={`${face} rotate-y-180 outline-none`}
+          className={`${face} rotate-y-180`}
         >
           <span className="border-b-2 border-accent pb-2 text-sm font-semibold text-accent">
             Answer

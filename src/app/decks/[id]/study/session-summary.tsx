@@ -14,7 +14,7 @@ export function SessionSummary({ deckId, counts }: { deckId: string; counts: Cou
 
   return (
     <section className="panel flex flex-col gap-4 p-6 sm:p-8">
-      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
         Session complete
       </h2>
       <p className="text-4xl font-bold tracking-tight">

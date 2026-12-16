@@ -7,6 +7,8 @@
   --color-ink: #1d2233;
   --color-muted: #5a5f6e;
   --color-line: #e3ddd1;
+  /* Input borders need 3:1 against the field (WCAG 1.4.11): 3.96:1 on card. */
+  --color-field-line: #857e70;
   --color-accent: #2b44c4;
   --color-accent-strong: #2236a0;
   --color-accent-soft: #e6e9f8;
@@ -55,7 +57,7 @@
     @apply cursor-not-allowed border-transparent bg-disabled text-muted hover:bg-disabled hover:text-muted;
   }
   .field {
-    @apply min-h-11 w-full min-w-0 rounded-[10px] border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted/70;
+    @apply min-h-11 w-full min-w-0 rounded-[10px] border border-field-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted;
   }
   .field[aria-invalid="true"] {
     @apply border-danger;

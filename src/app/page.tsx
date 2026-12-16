@@ -16,7 +16,7 @@ async function DeckList() {
         <li key={deck.id}>
           <Link
             href={`/decks/${deck.id}`}
-            className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-accent-soft"
+            className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-accent-soft focus-visible:-outline-offset-4"
           >
             <span className="min-w-0 text-lg font-semibold wrap-anywhere">{deck.name}</span>
             <span className="shrink-0 text-sm text-muted">
