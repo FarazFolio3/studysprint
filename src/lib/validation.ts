@@ -1,7 +1,7 @@
 export const MAX_DECK_NAME_LENGTH = 80;
 export const MAX_CARD_SIDE_LENGTH = 200;
 
-export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+export type Result<T, E = string> = { ok: true; value: T } | { ok: false; error: E };
 
 // Counts characters the way Postgres char_length does (code points), so an
 // emoji counts as one character rather than two UTF-16 units.
@@ -20,7 +20,6 @@ export function validateDeckName(name: string): Result<string> {
 
 export type CardInput = { front: string; back: string };
 export type CardErrors = { front?: string; back?: string };
-export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: CardErrors };
 
 function checkCardSide(label: string, text: string): string | undefined {
   if (text === "") return `${label} is required`;
@@ -30,7 +29,7 @@ function checkCardSide(label: string, text: string): string | undefined {
   return undefined;
 }
 
-export function validateCard(input: CardInput): CardResult {
+export function validateCard(input: CardInput): Result<CardInput, CardErrors> {
   const front = input.front.trim();
   const back = input.back.trim();
   const errors: CardErrors = {};
@@ -38,6 +37,6 @@ export function validateCard(input: CardInput): CardResult {
   const backError = checkCardSide("Back", back);
   if (frontError) errors.front = frontError;
   if (backError) errors.back = backError;
-  if (frontError || backError) return { ok: false, errors };
+  if (frontError || backError) return { ok: false, error: errors };
   return { ok: true, value: { front, back } };
 }

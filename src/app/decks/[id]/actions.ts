@@ -20,7 +20,7 @@ export async function addCardAction(
   const front = readField(formData, "front");
   const back = readField(formData, "back");
   const result = validateCard({ front, back });
-  if (!result.ok) return { errors: result.errors, formError: null, front, back };
+  if (!result.ok) return { errors: result.error, formError: null, front, back };
 
   try {
     await createCard(deckId, result.value);
