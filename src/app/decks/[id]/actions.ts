@@ -6,26 +6,31 @@ import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
 
-export type NewCardState = {
+// Shared by the add and edit card forms.
+type CardFormState = {
   errors: CardErrors;
   formError: string | null;
   values: CardInput;
   // Bumped on every submission so the form remounts and its fields pick up
-  // `values`: what was typed after an error, or empty after a save.
+  // `values`: what was typed after an error, or the saved text after a save.
   resetKey: number;
 };
 
+export type NewCardState = CardFormState;
+export type EditCardState = CardFormState & { saved: boolean };
+
 const EMPTY_CARD: CardInput = { front: "", back: "" };
+
+function readCardInput(formData: FormData): CardInput {
+  return { front: readField(formData, "front"), back: readField(formData, "back") };
+}
 
 export async function addCardAction(
   deckId: string,
   prev: NewCardState,
   formData: FormData,
 ): Promise<NewCardState> {
-  const values: CardInput = {
-    front: readField(formData, "front"),
-    back: readField(formData, "back"),
-  };
+  const values = readCardInput(formData);
   const resetKey = prev.resetKey + 1;
   const result = validateCard(values);
   if (!result.ok) return { errors: result.error, formError: null, values, resetKey };
@@ -49,45 +54,41 @@ export async function addCardAction(
   return { errors: {}, formError: null, values: EMPTY_CARD, resetKey };
 }
 
-export type EditCardState = {
-  errors: CardErrors;
-  formError: string | null;
-  values: CardInput;
-  saved: boolean;
-  // Bumped on every submission so the form remounts with `values`.
-  resetKey: number;
-};
-
 export async function editCardAction(
   deckId: string,
   cardId: string,
   prev: EditCardState,
   formData: FormData,
 ): Promise<EditCardState> {
-  const values: CardInput = {
-    front: readField(formData, "front"),
-    back: readField(formData, "back"),
-  };
-  const failed = { saved: false, values, resetKey: prev.resetKey + 1 };
+  const values = readCardInput(formData);
+  const resetKey = prev.resetKey + 1;
   const result = validateCard(values);
-  if (!result.ok) return { ...failed, errors: result.error, formError: null };
+  if (!result.ok) {
+    return { errors: result.error, formError: null, values, resetKey, saved: false };
+  }
 
   try {
     if (!(await updateCardText(deckId, cardId, result.value))) {
-      return { ...failed, errors: {}, formError: "This card no longer exists." };
+      return {
+        errors: {},
+        formError: "This card no longer exists.",
+        values,
+        resetKey,
+        saved: false,
+      };
     }
   } catch {
-    return { ...failed, errors: {}, formError: "Could not save the card. Please try again." };
+    return {
+      errors: {},
+      formError: "Could not save the card. Please try again.",
+      values,
+      resetKey,
+      saved: false,
+    };
   }
 
   refresh();
-  return {
-    errors: {},
-    formError: null,
-    values: result.value,
-    saved: true,
-    resetKey: prev.resetKey + 1,
-  };
+  return { errors: {}, formError: null, values: result.value, resetKey, saved: true };
 }
 
 export type DeleteCardState = { error: string | null };
