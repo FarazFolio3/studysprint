@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { CardSummary as Card } from "@/lib/cards";
+import type { CardSummary } from "@/lib/cards";
 import {
   deleteCardAction,
   editCardAction,
@@ -23,7 +23,7 @@ function EditCardForm({
   onDone,
 }: {
   deckId: string;
-  card: Card;
+  card: CardSummary;
   onDone: () => void;
 }) {
   const initialState: EditCardState = {
@@ -111,7 +111,7 @@ function DeleteCardConfirm({
   );
 }
 
-export function CardItem({ deckId, card }: { deckId: string; card: Card }) {
+export function CardItem({ deckId, card }: { deckId: string; card: CardSummary }) {
   const [mode, setMode] = useState<Mode>("view");
   const backToView = () => setMode("view");
 
