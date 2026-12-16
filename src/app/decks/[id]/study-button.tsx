@@ -33,7 +33,9 @@ export async function StudyButton({ deckId }: { deckId: string }) {
   const next = nextDue(cards, now);
   return (
     <button type="button" disabled className={disabledClass}>
-      All caught up — next card due {next && <LocalDateTime iso={next.toISOString()} />}
+      <span>
+        All caught up — next card due {next && <LocalDateTime iso={next.toISOString()} />}
+      </span>
     </button>
   );
 }

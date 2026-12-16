@@ -31,7 +31,7 @@ async function DeckContent({ params }: { params: PageProps<"/decks/[id]">["param
   return (
     <>
       <div className="flex flex-col gap-4">
-        <h1 className="text-4xl font-bold tracking-tight wrap-anywhere">{deck.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl">{deck.name}</h1>
         <StudyButton deckId={deck.id} />
       </div>
       <AddCardForm deckId={deck.id} />
