@@ -1,9 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createCard, deleteCard, updateCardText } from "@/lib/cards";
+import {
+  createCard,
+  deleteCard,
+  getCardBox,
+  updateCardSchedule,
+  updateCardText,
+} from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
+import { answer, type AnswerResult } from "@/lib/scheduler";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
 
 // Shared by the add and edit card forms.
@@ -105,5 +112,28 @@ export async function deleteCardAction(
   }
 
   refresh();
+  return { error: null };
+}
+
+export type RecordAnswerState = { error: string | null };
+
+// Saves one study answer. Called from the study session, not a form. The box
+// is read from the database rather than trusted from the client. It does not
+// refresh the page, which would rebuild the session the student is in.
+export async function recordAnswerAction(
+  deckId: string,
+  cardId: string,
+  result: AnswerResult,
+): Promise<RecordAnswerState> {
+  if (result !== "got" && result !== "missed") return { error: "Unknown answer." };
+
+  try {
+    const box = await getCardBox(deckId, cardId);
+    if (box === null) return { error: "This card no longer exists." };
+    const saved = await updateCardSchedule(deckId, cardId, answer({ box }, result, new Date()));
+    if (!saved) return { error: "This card no longer exists." };
+  } catch {
+    return { error: "Could not save your answer. Please try again." };
+  }
   return { error: null };
 }
