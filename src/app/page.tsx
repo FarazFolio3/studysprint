@@ -31,7 +31,7 @@ async function DeckList() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-5 pt-6 pb-12">
+    <main className="page">
       <h1 className="text-4xl font-bold tracking-tight">Your decks</h1>
       <NewDeckForm />
       <Suspense fallback={<p className="text-muted">Loading decks…</p>}>

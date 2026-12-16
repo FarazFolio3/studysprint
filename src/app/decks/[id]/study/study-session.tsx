@@ -9,6 +9,9 @@ import { SessionSummary } from "./session-summary";
 
 type SessionCard = { id: string; front: string; back: string };
 
+// The study screen's large buttons: Show answer, Got it and Missed it.
+const bigButton = "min-h-14 text-lg";
+
 // Steps through the cards the server put in this session, each shown once.
 // Every answer is saved before moving on; a failed save stays on the card.
 export function StudySession({ deckId, cards }: { deckId: string; cards: SessionCard[] }) {
@@ -46,8 +49,6 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
     setIndex((i) => i + 1);
   }
 
-  const answerButton = "min-h-14 text-lg";
-
   return (
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
@@ -76,7 +77,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
             type="button"
             onClick={() => respond("got")}
             disabled={pending}
-            className={`btn-primary ${answerButton}`}
+            className={`btn-primary ${bigButton}`}
           >
             Got it
           </button>
@@ -84,7 +85,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
             type="button"
             onClick={() => respond("missed")}
             disabled={pending}
-            className={`btn-secondary ${answerButton}`}
+            className={`btn-secondary ${bigButton}`}
           >
             Missed it
           </button>
@@ -93,7 +94,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
         <button
           type="button"
           onClick={() => setRevealed(true)}
-          className={`btn-primary ${answerButton}`}
+          className={`btn-primary ${bigButton}`}
         >
           Show answer
         </button>

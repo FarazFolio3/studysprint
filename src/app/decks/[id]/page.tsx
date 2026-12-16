@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/app/back-link";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
-import { BackLink } from "@/app/back-link";
 import { AddCardForm } from "./add-card-form";
 import { CardItem } from "./card-item";
 import { StudyButton } from "./study-button";
@@ -45,7 +45,7 @@ async function DeckContent({ params }: { params: PageProps<"/decks/[id]">["param
 
 export default function DeckPage(props: PageProps<"/decks/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-5 pt-2 pb-12">
+    <main className="page">
       <BackLink href="/">Back to decks</BackLink>
       <Suspense fallback={<p className="text-muted">Loading deck…</p>}>
         <DeckContent params={props.params} />

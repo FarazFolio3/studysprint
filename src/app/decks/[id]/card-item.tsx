@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ErrorMessage } from "@/app/error-message";
 import type { CardSummary } from "@/lib/cards";
 import {
   deleteCardAction,
@@ -8,11 +9,9 @@ import {
   type ActionState,
   type EditCardState,
 } from "./actions";
-import { ErrorMessage } from "@/app/error-message";
 import { CardField } from "./card-field";
 
 type Mode = "view" | "edit" | "confirm-delete";
-
 
 function EditCardForm({
   deckId,

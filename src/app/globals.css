@@ -13,7 +13,9 @@
   --color-accent-strong: #2236a0;
   --color-accent-soft: #e6e9f8;
   --color-danger: #b3261e;
+  --color-danger-strong: #8f1e18;
   --color-disabled: #e8e3d8;
+  --shadow-card: 0 1px 0 var(--color-line), 0 18px 36px -18px color-mix(in srgb, var(--color-ink) 35%, transparent);
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -47,7 +49,7 @@
     @apply border-line bg-card text-ink hover:border-accent hover:text-accent;
   }
   .btn-danger {
-    @apply bg-danger text-white hover:bg-[#8f1e18];
+    @apply bg-danger text-white hover:bg-danger-strong;
   }
   /* A real disabled look, not just faded, so the label stays readable. */
   .btn-primary:disabled,
@@ -61,6 +63,14 @@
   }
   .field[aria-invalid="true"] {
     @apply border-danger;
+  }
+  /* The shared column every page and the header sit in. */
+  .page-width,
+  .page {
+    @apply mx-auto w-full max-w-xl px-5;
+  }
+  .page {
+    @apply flex flex-col gap-8 pt-4 pb-12;
   }
   .panel {
     @apply rounded-[14px] border border-line bg-card;

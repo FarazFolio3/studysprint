@@ -1,16 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useFocusOnMount } from "@/app/use-focus-on-mount";
 
 type Counts = { got: number; missed: number; skipped: number };
 
 // Takes focus when it appears, since the answer buttons it replaces are gone.
 export function SessionSummary({ deckId, counts }: { deckId: string; counts: Counts }) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
 
   return (
     <section className="panel flex flex-col gap-4 p-6 sm:p-8">

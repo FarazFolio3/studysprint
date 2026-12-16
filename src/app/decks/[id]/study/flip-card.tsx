@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useFocusOnMount } from "@/app/use-focus-on-mount";
 import { cardTextLength, type CardTextLength } from "@/lib/card-length";
 
 type FlipCardProps = {
@@ -34,12 +35,8 @@ const answerSize: Record<CardTextLength, string> = {
 // no longer clickable. Remount it with a new key for each card so it starts
 // face up without animating back.
 export function FlipCard({ front, back, revealed, onReveal, focusOnMount }: FlipCardProps) {
-  const frontRef = useRef<HTMLButtonElement>(null);
+  const frontRef = useFocusOnMount<HTMLButtonElement>(focusOnMount);
   const answerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (focusOnMount) frontRef.current?.focus();
-  }, [focusOnMount]);
 
   useEffect(() => {
     if (revealed) answerRef.current?.focus();
@@ -48,7 +45,7 @@ export function FlipCard({ front, back, revealed, onReveal, focusOnMount }: Flip
   return (
     <div className="perspective-[1600px]">
       <div
-        className={`grid shadow-[0_1px_0_var(--color-line),0_18px_36px_-18px_rgb(29_34_51/0.35)] transition-transform duration-500 ease-out transform-3d motion-reduce:transition-none rounded-[20px] ${
+        className={`grid shadow-card transition-transform duration-500 ease-out transform-3d motion-reduce:transition-none rounded-[20px] ${
           revealed ? "rotate-y-180" : ""
         }`}
       >

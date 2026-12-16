@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
@@ -13,15 +13,11 @@ export const metadata: Metadata = {
   description: "Flashcards with Leitner boxes",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#f6f3ec",
-};
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${atkinson.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans text-base">
-        <header className="mx-auto w-full max-w-xl px-5 pt-6">
+        <header className="page-width pt-6">
           <Link href="/" className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-accent">
             StudySprint
           </Link>
