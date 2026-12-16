@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cardTextLength, type CardTextLength } from "@/lib/card-length";
 
 type FlipCardProps = {
   front: string;
@@ -13,7 +14,20 @@ type FlipCardProps = {
 };
 
 const face =
-  "col-start-1 row-start-1 flex min-h-64 flex-col gap-4 rounded-[20px] border border-line bg-card p-6 backface-hidden sm:min-h-80 sm:p-8";
+  "col-start-1 row-start-1 flex min-h-64 flex-col gap-3 rounded-[20px] border border-line bg-card p-5 backface-hidden sm:min-h-80 sm:gap-4 sm:p-8";
+
+// Long text gets a smaller size so the card and the answer buttons still fit
+// on a phone screen.
+const questionSize: Record<CardTextLength, string> = {
+  short: "text-[clamp(1.5rem,6vw,2rem)]",
+  medium: "text-xl sm:text-2xl",
+  long: "text-lg sm:text-xl",
+};
+const answerSize: Record<CardTextLength, string> = {
+  short: "text-[clamp(1.375rem,5vw,1.75rem)]",
+  medium: "text-xl sm:text-2xl",
+  long: "text-lg sm:text-xl",
+};
 
 // The question on one side and the answer on the other. Tapping the card (a
 // real button) or the Show answer button turns it over; once turned over it is
@@ -48,10 +62,11 @@ export function FlipCard({ front, back, revealed, onReveal, focusOnMount }: Flip
           <span className="border-b-2 border-accent pb-2 text-sm font-semibold text-muted">
             Question
           </span>
-          <span className="flex flex-1 items-center justify-center text-center text-[clamp(1.5rem,6vw,2rem)] leading-snug font-bold wrap-anywhere">
+          <span
+            className={`flex flex-1 items-center justify-center text-center leading-snug font-bold wrap-anywhere ${questionSize[cardTextLength(front)]}`}
+          >
             {front}
           </span>
-          <span className="text-center text-sm text-muted">Tap the card to show the answer</span>
         </button>
         <div
           ref={answerRef}
@@ -66,8 +81,10 @@ export function FlipCard({ front, back, revealed, onReveal, focusOnMount }: Flip
           </span>
           {revealed && (
             <>
-              <p className="text-center text-muted wrap-anywhere">{front}</p>
-              <p className="flex flex-1 items-center justify-center text-center text-[clamp(1.375rem,5vw,1.75rem)] leading-snug font-bold wrap-anywhere">
+              <p className="line-clamp-2 text-center text-muted wrap-anywhere">{front}</p>
+              <p
+                className={`flex flex-1 items-center justify-center text-center leading-snug font-bold wrap-anywhere ${answerSize[cardTextLength(back)]}`}
+              >
                 {back}
               </p>
             </>
