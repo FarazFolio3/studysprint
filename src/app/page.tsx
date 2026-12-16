@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { listDecks } from "@/lib/decks";
 import { NewDeckForm } from "./new-deck-form";
@@ -16,7 +17,9 @@ async function DeckList() {
           key={deck.id}
           className="flex items-center justify-between rounded border border-zinc-200 px-4 py-3"
         >
-          <span className="font-medium">{deck.name}</span>
+          <Link href={`/decks/${deck.id}`} className="font-medium hover:underline">
+            {deck.name}
+          </Link>
           <span className="text-sm text-zinc-500">
             {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
           </span>
