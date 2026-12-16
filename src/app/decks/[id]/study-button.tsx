@@ -3,8 +3,8 @@ import { listCards } from "@/lib/cards";
 import { hasDue, nextDue } from "@/lib/scheduler";
 import { LocalDateTime } from "./local-date-time";
 
-const buttonClass = "self-start rounded bg-zinc-900 px-4 py-2 text-white";
-const disabledClass = "self-start rounded bg-zinc-300 px-4 py-2 text-zinc-700";
+const buttonClass = "btn-primary min-h-12 w-full px-8 text-lg sm:w-auto sm:self-start";
+const disabledClass = "btn-disabled min-h-12 w-full sm:w-auto sm:self-start";
 
 // Links to the study page when cards are due; otherwise a disabled button
 // that says why.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ErrorMessage } from "@/app/error-message";
 import { addCardAction, type NewCardState } from "./actions";
 import { CardField } from "./card-field";
 
@@ -18,8 +19,8 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={action} key={state.resetKey} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Add card</h2>
+    <form action={action} key={state.resetKey} className="panel flex flex-col gap-4 p-4 sm:p-5">
+      <h2 className="text-2xl font-bold">Add card</h2>
       <CardField
         idPrefix="card"
         name="front"
@@ -36,16 +37,8 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         value={state.values.back}
         error={state.errors.back}
       />
-      {state.formError && (
-        <p role="alert" className="text-sm text-red-600">
-          {state.formError}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+      {state.formError && <ErrorMessage>{state.formError}</ErrorMessage>}
+      <button type="submit" disabled={pending} className="btn-primary self-start">
         {pending ? "Saving…" : "Add card"}
       </button>
     </form>
