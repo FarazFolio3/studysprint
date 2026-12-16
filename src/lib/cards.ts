@@ -1,13 +1,13 @@
 import "server-only";
 import { getSupabase, INVALID_TEXT_REPRESENTATION } from "./supabase";
-import type { ScheduledCard } from "./scheduler";
+import type { Box, Schedule, ScheduledCard } from "./scheduler";
 import type { CardInput } from "./validation";
 
 export type CardSummary = {
   id: string;
   front: string;
   back: string;
-  box: number;
+  box: Box;
 };
 
 export async function listCards(deckId: string): Promise<CardSummary[]> {
@@ -78,7 +78,7 @@ export async function deleteCard(deckId: string, cardId: string): Promise<void> 
 
 // Returns null when the deck has no card with this id, including ids that are
 // not uuids.
-export async function getCardBox(deckId: string, cardId: string): Promise<number | null> {
+export async function getCardBox(deckId: string, cardId: string): Promise<Box | null> {
   const { data, error } = await getSupabase()
     .from("cards")
     .select("box")
@@ -95,7 +95,7 @@ export async function getCardBox(deckId: string, cardId: string): Promise<number
 export async function updateCardSchedule(
   deckId: string,
   cardId: string,
-  schedule: { box: number; dueAt: Date },
+  schedule: Schedule,
 ): Promise<boolean> {
   const { data, error } = await getSupabase()
     .from("cards")

@@ -10,7 +10,7 @@ import {
 } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { readField } from "@/lib/form";
-import { answer, type AnswerResult } from "@/lib/scheduler";
+import { reschedule, type AnswerResult } from "@/lib/scheduler";
 import { validateCard, type CardErrors, type CardInput } from "@/lib/validation";
 
 // Shared by the add and edit card forms.
@@ -130,7 +130,7 @@ export async function recordAnswerAction(
   try {
     const box = await getCardBox(deckId, cardId);
     if (box === null) return { error: "This card no longer exists." };
-    const saved = await updateCardSchedule(deckId, cardId, answer({ box }, result, new Date()));
+    const saved = await updateCardSchedule(deckId, cardId, reschedule({ box }, result, new Date()));
     if (!saved) return { error: "This card no longer exists." };
   } catch {
     return { error: "Could not save your answer. Please try again." };

@@ -2,23 +2,25 @@
 
 export type AnswerResult = "got" | "missed";
 
+// A card's box. The database also enforces 1–5 with a check constraint.
+export type Box = 1 | 2 | 3 | 4 | 5;
+
+// Where a card sits in the Leitner system: its box and when it is next due.
+export type Schedule = { box: Box; dueAt: Date };
+
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_BOX = 5;
+const MAX_BOX: Box = 5;
 
-// Days until a card in each box is due again, indexed by box.
-const INTERVAL_DAYS: Record<number, number> = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };
+// Days until a card in each box is due again.
+const INTERVAL_DAYS: Record<Box, number> = { 1: 0, 2: 1, 3: 3, 4: 7, 5: 14 };
 
-// The card's new box and due time after the student answers it.
-export function answer(
-  card: { box: number },
-  result: AnswerResult,
-  now: Date,
-): { box: number; dueAt: Date } {
-  const box = result === "got" ? Math.min(card.box + 1, MAX_BOX) : 1;
+// The card's new schedule after the student answers it.
+export function reschedule(card: { box: Box }, result: AnswerResult, now: Date): Schedule {
+  const box: Box = result === "got" ? (Math.min(card.box + 1, MAX_BOX) as Box) : 1;
   return { box, dueAt: new Date(now.getTime() + INTERVAL_DAYS[box] * DAY_MS) };
 }
 
-export type ScheduledCard = { box: number; dueAt: Date; createdAt: Date };
+export type ScheduledCard = Schedule & { createdAt: Date };
 
 // The cards due at `now`, in session order: lowest box, then earliest due
 // time, then oldest card.

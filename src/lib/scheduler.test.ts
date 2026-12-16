@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { answer, buildSession, nextDue } from "@/lib/scheduler";
+import { buildSession, nextDue, reschedule, type Box } from "@/lib/scheduler";
 
 const now = new Date("2026-01-10T12:00:00.000Z");
 
-function card(id: string, box: number, dueAt: string, createdAt = "2026-01-01T00:00:00.000Z") {
+function card(id: string, box: Box, dueAt: string, createdAt = "2026-01-01T00:00:00.000Z") {
   return { id, box, dueAt: new Date(dueAt), createdAt: new Date(createdAt) };
 }
 
@@ -11,44 +11,44 @@ function ids(cards: { id: string }[]): string[] {
   return cards.map((c) => c.id);
 }
 
-describe("answer", () => {
+describe("reschedule", () => {
   it("moves a box-1 card answered Got it to box 2, due 1 day later", () => {
-    expect(answer({ box: 1 }, "got", now)).toEqual({
+    expect(reschedule({ box: 1 }, "got", now)).toEqual({
       box: 2,
       dueAt: new Date("2026-01-11T12:00:00.000Z"),
     });
   });
 
   it("moves a box-2 card answered Got it to box 3, due 3 days later", () => {
-    expect(answer({ box: 2 }, "got", now)).toEqual({
+    expect(reschedule({ box: 2 }, "got", now)).toEqual({
       box: 3,
       dueAt: new Date("2026-01-13T12:00:00.000Z"),
     });
   });
 
   it("moves a box-3 card answered Got it to box 4, due 7 days later", () => {
-    expect(answer({ box: 3 }, "got", now)).toEqual({
+    expect(reschedule({ box: 3 }, "got", now)).toEqual({
       box: 4,
       dueAt: new Date("2026-01-17T12:00:00.000Z"),
     });
   });
 
   it("moves a box-4 card answered Got it to box 5, due 14 days later", () => {
-    expect(answer({ box: 4 }, "got", now)).toEqual({
+    expect(reschedule({ box: 4 }, "got", now)).toEqual({
       box: 5,
       dueAt: new Date("2026-01-24T12:00:00.000Z"),
     });
   });
 
   it("keeps a box-5 card answered Got it in box 5, due 14 days later", () => {
-    expect(answer({ box: 5 }, "got", now)).toEqual({
+    expect(reschedule({ box: 5 }, "got", now)).toEqual({
       box: 5,
       dueAt: new Date("2026-01-24T12:00:00.000Z"),
     });
   });
 
   it("moves a box-4 card answered Missed it to box 1, due immediately", () => {
-    expect(answer({ box: 4 }, "missed", now)).toEqual({
+    expect(reschedule({ box: 4 }, "missed", now)).toEqual({
       box: 1,
       dueAt: new Date("2026-01-10T12:00:00.000Z"),
     });
