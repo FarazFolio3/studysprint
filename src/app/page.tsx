@@ -7,22 +7,22 @@ async function DeckList() {
   const decks = await listDecks();
 
   if (decks.length === 0) {
-    return <p className="text-zinc-500">No decks yet. Create your first one above.</p>;
+    return <p className="text-muted">No decks yet. Create your first one above.</p>;
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="panel divide-y divide-line overflow-hidden">
       {decks.map((deck) => (
-        <li
-          key={deck.id}
-          className="flex items-center justify-between rounded border border-zinc-200 px-4 py-3"
-        >
-          <Link href={`/decks/${deck.id}`} className="font-medium hover:underline">
-            {deck.name}
+        <li key={deck.id}>
+          <Link
+            href={`/decks/${deck.id}`}
+            className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 hover:bg-accent-soft focus-visible:-outline-offset-4"
+          >
+            <span className="min-w-0 text-lg font-semibold wrap-anywhere">{deck.name}</span>
+            <span className="shrink-0 text-sm text-muted">
+              {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
+            </span>
           </Link>
-          <span className="text-sm text-zinc-500">
-            {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
-          </span>
         </li>
       ))}
     </ul>
@@ -31,15 +31,12 @@ async function DeckList() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-10">
-      <h1 className="text-3xl font-semibold">StudySprint</h1>
+    <main className="page">
+      <h1 className="text-4xl font-bold tracking-tight">Your decks</h1>
       <NewDeckForm />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Your decks</h2>
-        <Suspense fallback={<p className="text-zinc-500">Loading decks…</p>}>
-          <DeckList />
-        </Suspense>
-      </section>
+      <Suspense fallback={<p className="text-muted">Loading decks…</p>}>
+        <DeckList />
+      </Suspense>
     </main>
   );
 }

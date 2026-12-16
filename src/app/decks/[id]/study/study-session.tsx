@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { ErrorMessage } from "@/app/error-message";
 import type { AnswerResult } from "@/lib/scheduler";
 import { recordAnswerAction } from "../actions";
+import { FlipCard } from "./flip-card";
+import { SessionSummary } from "./session-summary";
 
 type SessionCard = { id: string; front: string; back: string };
 
-const primaryButton = "rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50";
-const secondaryButton = "rounded border border-zinc-300 px-4 py-2 disabled:opacity-50";
+// The study screen's large buttons: Show answer, Got it and Missed it.
+const bigButton = "min-h-14 text-lg";
 
 // Steps through the cards the server put in this session, each shown once.
 // Every answer is saved before moving on; a failed save stays on the card.
@@ -20,23 +22,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   const [error, setError] = useState<string | null>(null);
 
   if (index >= cards.length) {
-    return (
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Session complete</h2>
-        <p className="text-2xl">
-          Got {counts.got} · Missed {counts.missed}
-        </p>
-        {counts.skipped > 0 && (
-          <p className="text-sm text-zinc-500">
-            Skipped {counts.skipped} {counts.skipped === 1 ? "card that was" : "cards that were"}{" "}
-            deleted or already answered elsewhere.
-          </p>
-        )}
-        <Link href={`/decks/${deckId}`} className={`${primaryButton} self-start`}>
-          Back to deck
-        </Link>
-      </section>
-    );
+    return <SessionSummary deckId={deckId} counts={counts} />;
   }
 
   const card = cards[index];
@@ -64,26 +50,34 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-zinc-500">
-        Card {index + 1} of {cards.length}
-      </p>
-      <div className="flex flex-col gap-3 rounded border border-zinc-200 px-4 py-6">
-        <p className="text-xl font-medium break-words">{card.front}</p>
-        {revealed && <p className="text-lg text-zinc-700 break-words">{card.back}</p>}
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-semibold text-muted">
+          Card {index + 1} of {cards.length}
         </p>
-      )}
+        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-line">
+          <div
+            className="h-full rounded-full bg-accent"
+            style={{ width: `${(index / cards.length) * 100}%` }}
+          />
+        </div>
+      </div>
+      <FlipCard
+        key={card.id}
+        front={card.front}
+        back={card.back}
+        revealed={revealed}
+        onReveal={() => setRevealed(true)}
+        focusOnMount={index > 0}
+      />
+      {error && <ErrorMessage>{error}</ErrorMessage>}
       {revealed ? (
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => respond("got")}
             disabled={pending}
-            className={primaryButton}
+            className={`btn-primary ${bigButton}`}
           >
             Got it
           </button>
@@ -91,7 +85,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
             type="button"
             onClick={() => respond("missed")}
             disabled={pending}
-            className={secondaryButton}
+            className={`btn-secondary ${bigButton}`}
           >
             Missed it
           </button>
@@ -100,7 +94,7 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
         <button
           type="button"
           onClick={() => setRevealed(true)}
-          className={`${primaryButton} self-start`}
+          className={`btn-primary ${bigButton}`}
         >
           Show answer
         </button>

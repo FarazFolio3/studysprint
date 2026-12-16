@@ -3,8 +3,8 @@ import { listCards } from "@/lib/cards";
 import { hasDue, nextDue } from "@/lib/scheduler";
 import { LocalDateTime } from "./local-date-time";
 
-const buttonClass = "self-start rounded bg-zinc-900 px-4 py-2 text-white";
-const disabledClass = "self-start rounded bg-zinc-300 px-4 py-2 text-zinc-700";
+const buttonClass = "btn-primary min-h-12 w-full px-8 text-lg sm:w-auto sm:self-start";
+const disabledClass = "btn-disabled min-h-12 w-full sm:w-auto sm:self-start";
 
 // Links to the study page when cards are due; otherwise a disabled button
 // that says why.
@@ -33,7 +33,9 @@ export async function StudyButton({ deckId }: { deckId: string }) {
   const next = nextDue(cards, now);
   return (
     <button type="button" disabled className={disabledClass}>
-      All caught up — next card due {next && <LocalDateTime iso={next.toISOString()} />}
+      <span>
+        All caught up — next card due {next && <LocalDateTime iso={next.toISOString()} />}
+      </span>
     </button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ErrorMessage } from "@/app/error-message";
 import type { CardSummary } from "@/lib/cards";
 import {
   deleteCardAction,
@@ -11,11 +12,6 @@ import {
 import { CardField } from "./card-field";
 
 type Mode = "view" | "edit" | "confirm-delete";
-
-const primaryButton = "rounded bg-zinc-900 px-3 py-1.5 text-sm text-white disabled:opacity-50";
-const secondaryButton =
-  "rounded border border-zinc-300 px-3 py-1.5 text-sm disabled:opacity-50";
-const dangerButton = "rounded bg-red-600 px-3 py-1.5 text-sm text-white disabled:opacity-50";
 
 function EditCardForm({
   deckId,
@@ -59,16 +55,12 @@ function EditCardForm({
         value={state.values.back}
         error={state.errors.back}
       />
-      {state.formError && (
-        <p role="alert" className="text-sm text-red-600">
-          {state.formError}
-        </p>
-      )}
-      <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={primaryButton}>
+      {state.formError && <ErrorMessage>{state.formError}</ErrorMessage>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className="btn-primary">
           {pending ? "Saving…" : "Save"}
         </button>
-        <button type="button" onClick={onDone} disabled={pending} className={secondaryButton}>
+        <button type="button" onClick={onDone} disabled={pending} className="btn-secondary">
           Cancel
         </button>
       </div>
@@ -93,17 +85,13 @@ function DeleteCardConfirm({
 
   return (
     <form action={action} className="flex flex-col gap-2">
-      <p className="text-sm font-medium">Delete this card?</p>
-      {state.error && (
-        <p role="alert" className="text-sm text-red-600">
-          {state.error}
-        </p>
-      )}
-      <div className="flex gap-2">
-        <button type="submit" disabled={pending} className={dangerButton}>
+      <p className="font-semibold">Delete this card?</p>
+      {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className="btn-danger">
           {pending ? "Deleting…" : "Yes, delete"}
         </button>
-        <button type="button" onClick={onCancel} disabled={pending} className={secondaryButton}>
+        <button type="button" onClick={onCancel} disabled={pending} className="btn-secondary">
           Cancel
         </button>
       </div>
@@ -116,27 +104,29 @@ export function CardItem({ deckId, card }: { deckId: string; card: CardSummary }
   const backToView = () => setMode("view");
 
   return (
-    <li className="flex flex-col gap-3 rounded border border-zinc-200 px-4 py-3">
+    <li className="flex flex-col gap-3 px-4 py-4">
       {mode === "edit" ? (
         <EditCardForm deckId={deckId} card={card} onDone={backToView} />
       ) : (
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="font-medium break-words">{card.front}</span>
-            <span className="text-sm text-zinc-600 break-words">{card.back}</span>
+            <span className="text-lg font-semibold wrap-anywhere">{card.front}</span>
+            <span className="text-muted wrap-anywhere">{card.back}</span>
           </div>
-          <span className="shrink-0 text-sm text-zinc-500">Box {card.box}</span>
+          <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-sm font-semibold text-accent-strong">
+            Box {card.box}
+          </span>
         </div>
       )}
       {mode === "view" && (
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setMode("edit")} className={secondaryButton}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setMode("edit")} className="btn-secondary">
             Edit
           </button>
           <button
             type="button"
             onClick={() => setMode("confirm-delete")}
-            className={secondaryButton}
+            className="btn-secondary"
           >
             Delete
           </button>

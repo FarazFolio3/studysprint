@@ -5,7 +5,7 @@ export type Result<T, E = string> = { ok: true; value: T } | { ok: false; error:
 
 // Counts characters the way Postgres char_length does (code points), so an
 // emoji counts as one character rather than two UTF-16 units.
-function charLength(text: string): number {
+export function charLength(text: string): number {
   return [...text].length;
 }
 
