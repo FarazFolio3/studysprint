@@ -19,6 +19,11 @@ describe("validateDeckName", () => {
     expect(validateDeckName(name)).toEqual({ ok: true, value: name });
   });
 
+  it("counts each emoji as one character, like the database does", () => {
+    const name = "🧪".repeat(80);
+    expect(validateDeckName(name)).toEqual({ ok: true, value: name });
+  });
+
   it("rejects an 81-character name", () => {
     expect(validateDeckName("a".repeat(81))).toEqual({
       ok: false,
@@ -72,6 +77,14 @@ describe("validateCard", () => {
 
   it("accepts a 200-character back", () => {
     const back = "b".repeat(200);
+    expect(validateCard({ front: "cell", back })).toEqual({
+      ok: true,
+      value: { front: "cell", back },
+    });
+  });
+
+  it("counts each emoji in a card as one character, like the database does", () => {
+    const back = "🧪".repeat(200);
     expect(validateCard({ front: "cell", back })).toEqual({
       ok: true,
       value: { front: "cell", back },

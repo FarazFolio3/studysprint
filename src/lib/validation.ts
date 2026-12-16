@@ -3,10 +3,16 @@ export const MAX_CARD_SIDE_LENGTH = 200;
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
+// Counts characters the way Postgres char_length does (code points), so an
+// emoji counts as one character rather than two UTF-16 units.
+function charLength(text: string): number {
+  return [...text].length;
+}
+
 export function validateDeckName(name: string): Result<string> {
   const value = name.trim();
   if (value === "") return { ok: false, error: "Name is required" };
-  if (value.length > MAX_DECK_NAME_LENGTH) {
+  if (charLength(value) > MAX_DECK_NAME_LENGTH) {
     return { ok: false, error: `Name must be ${MAX_DECK_NAME_LENGTH} characters or fewer` };
   }
   return { ok: true, value };
@@ -18,7 +24,7 @@ export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: C
 
 function checkCardSide(label: string, text: string): string | undefined {
   if (text === "") return `${label} is required`;
-  if (text.length > MAX_CARD_SIDE_LENGTH) {
+  if (charLength(text) > MAX_CARD_SIDE_LENGTH) {
     return `${label} must be ${MAX_CARD_SIDE_LENGTH} characters or fewer`;
   }
   return undefined;
