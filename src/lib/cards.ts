@@ -68,32 +68,40 @@ export async function deleteCard(deckId: string, cardId: string): Promise<void> 
   if (error) throw new Error(`Could not delete card: ${error.message}`);
 }
 
-// Returns null when the deck has no card with this id, including ids that are
-// not uuids.
-export async function getCardBox(deckId: string, cardId: string): Promise<Box | null> {
+// The card's current schedule, or null when the deck has no card with this id,
+// including ids that are not uuids.
+export async function getCardSchedule(
+  deckId: string,
+  cardId: string,
+): Promise<Schedule | null> {
   const { data, error } = await getSupabase()
     .from("cards")
-    .select("box")
+    .select("box, due_at")
     .eq("id", cardId)
     .eq("deck_id", deckId)
     .maybeSingle();
   if (error?.code === INVALID_TEXT_REPRESENTATION) return null;
   if (error) throw new Error(`Could not load card: ${error.message}`);
-  return data?.box ?? null;
+  return data ? { box: data.box as Box, dueAt: new Date(data.due_at) } : null;
 }
 
-// Writes only the schedule, so the card keeps its text. Returns false when the
-// deck has no card with this id.
+// Writes only the schedule, so the card keeps its text. The write only lands
+// if the card is still in `fromBox` and still due at `now`, so a card answered
+// in another tab, or not yet due, is left alone. Returns whether it landed.
 export async function updateCardSchedule(
   deckId: string,
   cardId: string,
+  fromBox: Box,
   schedule: Schedule,
+  now: Date,
 ): Promise<boolean> {
   const { data, error } = await getSupabase()
     .from("cards")
     .update({ box: schedule.box, due_at: schedule.dueAt.toISOString() })
     .eq("id", cardId)
     .eq("deck_id", deckId)
+    .eq("box", fromBox)
+    .lte("due_at", now.toISOString())
     .select("id");
   if (error?.code === INVALID_TEXT_REPRESENTATION) return false;
   if (error) throw new Error(`Could not save the answer: ${error.message}`);

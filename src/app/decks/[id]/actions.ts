@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import {
   createCard,
   deleteCard,
-  getCardBox,
+  getCardSchedule,
   updateCardSchedule,
   updateCardText,
 } from "@/lib/cards";
@@ -98,13 +98,11 @@ export async function editCardAction(
   return { errors: {}, formError: null, values: result.value, resetKey, saved: true };
 }
 
-export type DeleteCardState = { error: string | null };
+// The result of an action that either works or reports one error message.
+export type ActionState = { error: string | null };
 
 // Used with useActionState; the previous state and form data are not needed.
-export async function deleteCardAction(
-  deckId: string,
-  cardId: string,
-): Promise<DeleteCardState> {
+export async function deleteCardAction(deckId: string, cardId: string): Promise<ActionState> {
   try {
     await deleteCard(deckId, cardId);
   } catch {
@@ -115,25 +113,32 @@ export async function deleteCardAction(
   return { error: null };
 }
 
-export type RecordAnswerState = { error: string | null };
+// `skipped` is true when the card can't be answered any more: it was deleted,
+// isn't due, or was already answered elsewhere. The session moves past it.
+export type RecordAnswerState = ActionState & { skipped: boolean };
 
 // Saves one study answer. Called from the study session, not a form. The box
-// is read from the database rather than trusted from the client. It does not
+// and due time are read from the database rather than trusted from the client,
+// and the save only lands if the card is still due and unchanged. It does not
 // refresh the page, which would rebuild the session the student is in.
 export async function recordAnswerAction(
   deckId: string,
   cardId: string,
   result: AnswerResult,
 ): Promise<RecordAnswerState> {
-  if (result !== "got" && result !== "missed") return { error: "Unknown answer." };
+  if (result !== "got" && result !== "missed") {
+    return { error: "Unknown answer.", skipped: false };
+  }
 
   try {
-    const box = await getCardBox(deckId, cardId);
-    if (box === null) return { error: "This card no longer exists." };
-    const saved = await updateCardSchedule(deckId, cardId, reschedule({ box }, result, new Date()));
-    if (!saved) return { error: "This card no longer exists." };
+    const now = new Date();
+    const current = await getCardSchedule(deckId, cardId);
+    if (!current || current.dueAt > now) return { error: null, skipped: true };
+    const next = reschedule(current, result, now);
+    const saved = await updateCardSchedule(deckId, cardId, current.box, next, now);
+    if (!saved) return { error: null, skipped: true };
   } catch {
-    return { error: "Could not save your answer. Please try again." };
+    return { error: "Could not save your answer. Please try again.", skipped: false };
   }
-  return { error: null };
+  return { error: null, skipped: false };
 }

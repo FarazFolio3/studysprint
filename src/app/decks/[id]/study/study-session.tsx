@@ -15,7 +15,7 @@ const secondaryButton = "rounded border border-zinc-300 px-4 py-2 disabled:opaci
 export function StudySession({ deckId, cards }: { deckId: string; cards: SessionCard[] }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [counts, setCounts] = useState({ got: 0, missed: 0 });
+  const [counts, setCounts] = useState({ got: 0, missed: 0, skipped: 0 });
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,6 +26,12 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
         <p className="text-2xl">
           Got {counts.got} · Missed {counts.missed}
         </p>
+        {counts.skipped > 0 && (
+          <p className="text-sm text-zinc-500">
+            Skipped {counts.skipped} {counts.skipped === 1 ? "card that was" : "cards that were"}{" "}
+            deleted or already answered elsewhere.
+          </p>
+        )}
         <Link href={`/decks/${deckId}`} className={`${primaryButton} self-start`}>
           Back to deck
         </Link>
@@ -38,13 +44,14 @@ export function StudySession({ deckId, cards }: { deckId: string; cards: Session
   async function respond(result: AnswerResult) {
     setPending(true);
     setError(null);
-    const { error } = await recordAnswerAction(deckId, card.id, result);
+    const { error, skipped } = await recordAnswerAction(deckId, card.id, result);
     setPending(false);
     if (error) {
       setError(error);
       return;
     }
-    setCounts((c) => ({ ...c, [result]: c[result] + 1 }));
+    const counted = skipped ? "skipped" : result;
+    setCounts((c) => ({ ...c, [counted]: c[counted] + 1 }));
     setRevealed(false);
     setIndex((i) => i + 1);
   }
